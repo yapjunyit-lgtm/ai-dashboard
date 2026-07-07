@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Tools Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+:root {
+    --bg-primary: #0a0a14; --bg-secondary: #12121f; --bg-tertiary: #1a1a2e;
+    --bg-card: rgba(255,255,255,0.03); --border-glass: rgba(255,255,255,0.06);
+    --border-hover: rgba(255,255,255,0.12); --text-primary: #f1f5f9;
+    --text-secondary: #cbd5e1; --text-muted: #64748b;
+    --accent-purple: #a855f7; --accent-purple-glow: rgba(168,85,247,0.3);
+    --accent-blue: #3b82f6; --accent-blue-glow: rgba(59,130,246,0.3);
+    --accent-green: #10b981; --accent-green-glow: rgba(16,185,129,0.3);
+    --accent-cyan: #06b6d4; --accent-cyan-glow: rgba(6,182,212,0.3);
+    --accent-amber: #f59e0b; --accent-amber-glow: rgba(245,158,11,0.3);
+    --accent-rose: #f43f5e; --accent-rose-glow: rgba(244,63,94,0.3);
+    --sidebar-width: 260px; --radius-sm: 8px; --radius-md: 12px; --radius-lg: 20px;
+    --transition-fast: 150ms cubic-bezier(0.4,0,0.2,1);
+    --transition-smooth: 350ms cubic-bezier(0.4,0,0.2,1);
+    --font-sans: 'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px}
+body{
+    font-family:var(--font-sans);background:var(--bg-primary);color:var(--text-primary);
+    min-height:100vh;overflow-x:hidden;line-height:1.5;-webkit-font-smoothing:antialiased;
+}
+body::before{
+    content:'';position:fixed;top:-50%;left:-50%;width:200%;height:200%;
+    background:radial-gradient(ellipse at 20% 50%,rgba(168,85,247,0.06) 0%,transparent 50%),
+               radial-gradient(ellipse at 80% 20%,rgba(59,130,246,0.05) 0%,transparent 50%),
+               radial-gradient(ellipse at 50% 80%,rgba(16,185,129,0.04) 0%,transparent 50%);
+    pointer-events:none;z-index:0;
+}
+/* Sidebar */
+.sidebar{
+    position:fixed;left:0;top:0;bottom:0;width:var(--sidebar-width);
+    background:var(--bg-secondary);border-right:1px solid var(--border-glass);
+    display:flex;flex-direction:column;z-index:100;
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    transition:transform var(--transition-smooth);
+}
+.sidebar-logo{padding:1.5rem 1.25rem 1rem;display:flex;align-items:center;gap:0.75rem}
+.sidebar-logo .logo-icon{
+    width:40px;height:40px;background:linear-gradient(135deg,var(--accent-purple),var(--accent-blue));
+    border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;font-size:1.2rem;
+    box-shadow:0 0 20px var(--accent-purple-glow);
+}
+.sidebar-logo .logo-text{
+    font-size:1.25rem;font-weight:700;
+    background:linear-gradient(135deg,var(--accent-purple),var(--accent-blue));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.sidebar-divider{height:1px;background:var(--border-glass);margin:0 1rem}
+.sidebar-nav{flex:1;padding:0.75rem;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+.nav-section-label{
+    font-size:0.7rem;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;
+    color:var(--text-muted);padding:0.75rem 0.75rem 0.5rem;
+}
+.nav-item{
+    display:flex;align-items:center;gap:0.75rem;padding:0.7rem 0.75rem;
+    border-radius:var(--radius-md);cursor:pointer;transition:all var(--transition-fast);
+    color:var(--text-muted);font-size:0.9rem;font-weight:500;
+    border:1px solid transparent;position:relative;user-select:none;
+}
+.nav-item:hover{background:var(--bg-tertiary);color:var(--text-primary);border-color:var(--border-hover)}
+.nav-item.active{
+    background:rgba(168,85,247,0.1);color:var(--text-primary);
+    border-color:rgba(168,85,247,0.2);
+    box-shadow:0 0 20px var(--accent-purple-glow),inset 0 0 20px rgba(168,85,247,0.05);
+}
+.nav-item.active::before{
+    content:'';position:absolute;left:-0.75rem;top:50%;transform:translateY(-50%);
+    width:3px;height:20px;background:var(--accent-purple);
+    border-radius:0 3px 3px 0;box-shadow:0 0 10px var(--accent-purple-glow);
+}
+.nav-item .nav-icon{width:20px;height:20px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+/* Sidebar user */
+.sidebar-user{padding:1rem 1.25rem;display:flex;align-items:center;gap:0.75rem;border-top:1px solid var(--border-glass)}
+.sidebar-user .avatar{
+    width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--accent-purple),var(--accent-rose));
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem;flex-shrink:0;
+}
+.sidebar-user .user-info{flex:1;min-width:0}
+.sidebar-user .user-name{font-size:0.85rem;font-weight:600;color:var(--text-primary)}
+.sidebar-user .user-role{font-size:0.75rem;color:var(--text-muted)}
+/* Main content */
+.main-content{margin-left:var(--sidebar-width);min-height:100vh;position:relative;z-index:1}
+/* Header */
+.header-bar{
+    height:64px;display:flex;align-items:center;justify-content:space-between;
+    padding:0 2rem;border-bottom:1px solid var(--border-glass);
+    background:rgba(10,10,20,0.8);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    position:sticky;top:0;z-index:50;
+}
+.header-left{display:flex;align-items:center;gap:1rem}
+.header-greeting{font-size:0.95rem;color:var(--text-secondary)}
+.header-greeting strong{color:var(--text-primary)}
+.header-right{display:flex;align-items:center;gap:1.5rem}
+.status-dot{
+    width:8px;height:8px;background:var(--accent-green);border-radius:50%;
+    box-shadow:0 0 10px var(--accent-green-glow);animation:pulse-dot 2s ease-in-out infinite;
+}
+@keyframes pulse-dot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(1.5)}}
+.status-text{font-size:0.8rem;color:var(--text-muted);display:flex;align-items:center;gap:0.5rem}
+.header-stat{font-size:0.8rem;color:var(--text-muted);padding:0.35rem 0.75rem;background:var(--bg-card);border:1px solid var(--border-glass);border-radius:var(--radius-sm)}
+/* Content area */
+.content-area{padding:0;height:calc(100vh - 64px)}
+/* View panels */
+.view-panel{display:none;height:100%}
+.view-panel.active{display:block}
+/* Bento Grid */
+.bento-grid{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;
+    padding:2rem;max-width:1000px;
+}
+.bento-card{
+    background:var(--bg-card);border:1px solid var(--border-glass);
+    border-radius:var(--radius-lg);padding:1.5rem;cursor:pointer;
+    transition:all var(--transition-smooth);position:relative;overflow:hidden;
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+.bento-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;opacity:0;transition:opacity var(--transition-smooth)}
+.bento-card:hover{transform:translateY(-4px);border-color:var(--border-hover)}
+.bento-card:hover::before{opacity:1}
+.bento-card.chatbot{--card-accent:var(--accent-purple);--card-glow:var(--accent-purple-glow)}
+.bento-card.compiler{--card-accent:var(--accent-blue);--card-glow:var(--accent-blue-glow)}
+.bento-card.content{--card-accent:var(--accent-rose);--card-glow:var(--accent-rose-glow)}
+.bento-card.data{--card-accent:var(--accent-green);--card-glow:var(--accent-green-glow)}
+.bento-card.image{--card-accent:var(--accent-cyan);--card-glow:var(--accent-cyan-glow)}
+.bento-card.pdf{--card-accent:var(--accent-amber);--card-glow:var(--accent-amber-glow)}
+.bento-card::before{background:var(--card-accent)}
+.bento-card:hover{box-shadow:0 8px 32px var(--card-glow)}
+.bento-card.large{grid-column:span 2}
+.bento-card .card-icon{
+    width:44px;height:44px;border-radius:var(--radius-md);display:flex;
+    align-items:center;justify-content:center;margin-bottom:1rem;
+    background:var(--bg-tertiary);color:var(--card-accent);
+}
+.bento-card .card-label{
+    font-size:0.65rem;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;
+    color:var(--card-accent);margin-bottom:0.5rem;
+}
+.bento-card .card-title{font-size:1.15rem;font-weight:700;color:var(--text-primary);margin-bottom:0.35rem}
+.bento-card .card-desc{font-size:0.85rem;color:var(--text-muted);line-height:1.5}
+/* Entrance cascade */
+.bento-card{opacity:0;animation:cardEntrance 0.6s cubic-bezier(0.4,0,0.2,1) forwards}
+.bento-card:nth-child(1){animation-delay:0.05s}.bento-card:nth-child(2){animation-delay:0.10s}
+.bento-card:nth-child(3){animation-delay:0.15s}.bento-card:nth-child(4){animation-delay:0.20s}
+.bento-card:nth-child(5){animation-delay:0.25s}.bento-card:nth-child(6){animation-delay:0.30s}
+@keyframes cardEntrance{from{opacity:0;transform:translateY(24px) scale(0.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+/* Iframe */
+.tool-frame{width:100%;height:100%;border:none;background:#fff;border-radius:0}
+/* Scrollbar */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border-glass);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--border-hover)}
+::selection{background:rgba(168,85,247,0.3);color:white}
+/* Mobile toggle */
+.sidebar-toggle{
+    display:none;position:fixed;top:1rem;left:1rem;z-index:200;
+    width:40px;height:40px;border-radius:var(--radius-md);
+    background:var(--bg-secondary);border:1px solid var(--border-glass);
+    color:var(--text-primary);cursor:pointer;align-items:center;justify-content:center;
+}
+/* Responsive */
+@media(max-width:1024px){
+    :root{--sidebar-width:72px}
+    .sidebar-logo .logo-text,.nav-item span,.nav-section-label,.sidebar-user .user-info{display:none}
+    .sidebar-logo{justify-content:center;padding:1rem}
+    .nav-item{justify-content:center;padding:0.7rem}
+    .sidebar-user{justify-content:center;padding:0.75rem}
+    .bento-grid{grid-template-columns:repeat(2,1fr)}
+    .bento-card.large{grid-column:span 2}
+}
+@media(max-width:768px){
+    :root{--sidebar-width:0}
+    .sidebar{transform:translateX(-100%)}
+    .sidebar.open{transform:translateX(0);width:260px}
+    .sidebar.open .sidebar-logo .logo-text,.sidebar.open .nav-item span,.sidebar.open .nav-section-label,.sidebar.open .sidebar-user .user-info{display:block}
+    .sidebar.open .nav-item{justify-content:flex-start;padding:0.7rem 0.75rem}
+    .sidebar.open .sidebar-user{justify-content:flex-start}
+    .sidebar-toggle{display:flex}
+    .main-content{margin-left:0}
+    .header-bar{padding:0 1rem 0 3.5rem}
+    .header-stat{display:none}
+    .bento-grid{grid-template-columns:1fr;padding:1rem}
+    .bento-card.large{grid-column:span 1}
+}
+</style>
+</head>
+<body>
+
+<button class="sidebar-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')">
+    <i data-lucide="menu" style="width:20px;height:20px;"></i>
+</button>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+    <div class="sidebar-logo">
+        <div class="logo-icon">⚡</div>
+        <span class="logo-text">AI Studio</span>
+    </div>
+    <div class="sidebar-divider"></div>
+    <nav class="sidebar-nav">
+        <div class="nav-section-label">AI Tools</div>
+        <div class="nav-item active" onclick="showView('home')" id="nav-home">
+            <span class="nav-icon"><i data-lucide="layout-grid" style="width:20px;height:20px;"></i></span>
+            <span>Dashboard</span>
+        </div>
+        <div class="nav-item" onclick="showView('chatbot')" id="nav-chatbot">
+            <span class="nav-icon"><i data-lucide="message-square" style="width:20px;height:20px;"></i></span>
+            <span>AI Chatbot</span>
+        </div>
+        <div class="nav-item" onclick="showView('compiler')" id="nav-compiler">
+            <span class="nav-icon"><i data-lucide="code-2" style="width:20px;height:20px;"></i></span>
+            <span>AI Compiler</span>
+        </div>
+        <div class="nav-item" onclick="showView('content')" id="nav-content">
+            <span class="nav-icon"><i data-lucide="pen-tool" style="width:20px;height:20px;"></i></span>
+            <span>Content Gen</span>
+        </div>
+        <div class="nav-item" onclick="showView('data')" id="nav-data">
+            <span class="nav-icon"><i data-lucide="bar-chart-3" style="width:20px;height:20px;"></i></span>
+            <span>Data Analyst</span>
+        </div>
+        <div class="nav-item" onclick="showView('image')" id="nav-image">
+            <span class="nav-icon"><i data-lucide="image" style="width:20px;height:20px;"></i></span>
+            <span>Image Analyzer</span>
+        </div>
+        <div class="nav-item" onclick="showView('pdf')" id="nav-pdf">
+            <span class="nav-icon"><i data-lucide="file-text" style="width:20px;height:20px;"></i></span>
+            <span>PDF Analyzer</span>
+        </div>
+    </nav>
+    <div class="sidebar-user">
+        <div class="avatar">Y</div>
+        <div class="user-info">
+            <div class="user-name">Yap Jun Yit</div>
+            <div class="user-role">Developer</div>
+        </div>
+    </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main-content">
+    <header class="header-bar">
+        <div class="header-left">
+            <span class="header-greeting">Good evening, <strong>Yap</strong></span>
+        </div>
+        <div class="header-right">
+            <span class="status-text"><span class="status-dot"></span> System Online</span>
+            <span class="header-stat">6 Tools Available</span>
+        </div>
+    </header>
+
+    <div class="content-area">
+
+        <!-- HOME — Bento Grid -->
+        <section class="view-panel active" id="view-home">
+            <div class="bento-grid">
+                <div class="bento-card chatbot large" onclick="showView('chatbot')">
+                    <div class="card-label">Conversational AI</div>
+                    <div class="card-icon"><i data-lucide="message-square" style="width:24px;height:24px;"></i></div>
+                    <div class="card-title">AI Chatbot</div>
+                    <div class="card-desc">Multi-provider conversational interface with streaming responses. Supports OpenAI, DeepSeek, Groq, Claude, and custom endpoints.</div>
+                </div>
+                <div class="bento-card compiler" onclick="showView('compiler')">
+                    <div class="card-label">Parallel AI</div>
+                    <div class="card-icon"><i data-lucide="code-2" style="width:24px;height:24px;"></i></div>
+                    <div class="card-title">AI Compiler</div>
+                    <div class="card-desc">One prompt → multiple AIs in parallel → compare side-by-side → compile the best answer.</div>
+                </div>
+                <div class="bento-card content" onclick="showView('content')">
+                    <div class="card-label">Text Generation</div>
+                    <div class="card-icon"><i data-lucide="pen-tool" style="width:24px;height:24px;"></i></div>
+                    <div class="card-title">Content Generator</div>
+                    <div class="card-desc">SEO articles, social posts, marketing copy, emails, product descriptions. 10 content types, 8 tones, 7 platforms.</div>
+                </div>
+                <div class="bento-card data large" onclick="showView('data')">
+                    <div class="card-label">Data Intelligence</div>
+                    <div class="card-icon"><i data-lucide="bar-chart-3" style="width:24px;height:24px;"></i></div>
+                    <div class="card-title">Data Analyst</div>
+                    <div class="card-desc">Upload CSV/Excel → auto charts + AI insights + natural language Q&A over your dataset.</div>
+                </div>
+                <div class="bento-card image" onclick="showView('image')">
+                    <div class="card-label">Vision AI</div>
+                    <div class="card-icon"><i data-lucide="image" style="width:24px;height:24px;"></i></div>
+                    <div class="card-title">Image Analyzer</div>
+                    <div class="card-desc">Upload an image → AI analyzes elements, generates prompts, finds similar styles. GPT-4o + Gemini vision.</div>
+                </div>
+                <div class="bento-card pdf" onclick="showView('pdf')">
+                    <div class="card-label">Document AI</div>
+                    <div class="card-icon"><i data-lucide="file-text" style="width:24px;height:24px;"></i></div>
+                    <div class="card-title">PDF Analyzer</div>
+                    <div class="card-desc">Upload PDF → one-click summary with page citations → smart Q&A. For lawyers, HR, researchers.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TOOL IFRAME PANELS -->
+        <section class="view-panel" id="view-chatbot"><iframe class="tool-frame" src="about:blank" data-src="http://localhost:8501"></iframe></section>
+        <section class="view-panel" id="view-compiler"><iframe class="tool-frame" src="about:blank" data-src="http://localhost:8502"></iframe></section>
+        <section class="view-panel" id="view-content"><iframe class="tool-frame" src="about:blank" data-src="http://localhost:8503"></iframe></section>
+        <section class="view-panel" id="view-data"><iframe class="tool-frame" src="about:blank" data-src="http://localhost:8504"></iframe></section>
+        <section class="view-panel" id="view-image"><iframe class="tool-frame" src="about:blank" data-src="http://localhost:8505"></iframe></section>
+        <section class="view-panel" id="view-pdf"><iframe class="tool-frame" src="about:blank" data-src="http://localhost:8506"></iframe></section>
+
+    </div>
+</main>
+
+<script>
+    // ── View Switching ──
+    var loadedFrames = {};
+    var currentView = 'home';
+
+    function showView(viewName) {
+        document.querySelectorAll('.view-panel').forEach(function(p) { p.classList.remove('active'); });
+        var target = document.getElementById('view-' + viewName);
+        if (target) target.classList.add('active');
+        document.querySelectorAll('.nav-item').forEach(function(n) { n.classList.remove('active'); });
+        var nav = document.getElementById('nav-' + viewName);
+        if (nav) nav.classList.add('active');
+        document.querySelector('.sidebar').classList.remove('open');
+
+        // Lazy-load iframe on first visit
+        if (viewName !== 'home' && !loadedFrames[viewName]) {
+            var frame = target.querySelector('iframe');
+            if (frame && frame.getAttribute('data-src')) {
+                frame.src = frame.getAttribute('data-src');
+                loadedFrames[viewName] = true;
+            }
+        }
+        currentView = viewName;
+    }
+
+    // ── Init ──
+    document.addEventListener('DOMContentLoaded', function() {
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+    });
+</script>
+
+</body>
+</html>
